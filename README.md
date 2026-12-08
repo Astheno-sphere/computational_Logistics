@@ -1,6 +1,10 @@
 # Robust and acceptable pathways to low-emission regional mobility
 
 [![tests](https://github.com/Astheno-sphere/computational_Logistics/actions/workflows/tests.yml/badge.svg)](https://github.com/Astheno-sphere/computational_Logistics/actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/Python-research_prototype-3776AB?logo=python&logoColor=white)
+![Licence](https://img.shields.io/badge/licence-MIT-green)
+![Deep uncertainty](https://img.shields.io/badge/method-deep_uncertainty-6741d9)
+![TRANSPLAN](https://img.shields.io/badge/context-TRANSPLAN_PhD_prototype-0b7285)
 
 **Arshad Akhtar Abbasia** · Reproducible research prototype for a proposed PhD in Logistics at Molde
 University College, within TRANSPLAN (Norwegian Centre for Sustainable Transport Planning) ·
@@ -323,3 +327,10 @@ under `knowledge-bank/` keeps its own license.
 - Skill-plugin structure and the design toolkit above after Abhinav Bhardwaj's open AEC skill collections (MIT).
 - Third-party code under `knowledge-bank/vendor/` keeps its own licenses: [`ATTRIBUTION.md`](knowledge-bank/ATTRIBUTION.md).
 - Built with [Claude Code](https://claude.com/claude-code) as a coding assistant.
+
+## Keywords
+
+transport modelling, deep uncertainty, robust decision making, discrete choice,
+agent-based model, low-emission mobility, regional transport policy, fleet
+turnover, road pricing, sustainable transport, Molde, Kristiansund, Norway,
+TRANSPLAN, PhD prototype, Python
