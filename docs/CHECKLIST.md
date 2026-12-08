@@ -19,12 +19,12 @@ verification step before anything touches a drawing.** Ours: `SKILL.md` + script
 | A. Concept (brief to programme, adjacency graph, weighted scoring) | adjacency as a graph, option scoring as a model | `opt-model` (scoring/assignment as LP/MIP) | ○ | P3 |
 | B. Site and Urban: pull and clean OSM | drivable graph, one-way, UTM, any city | `osm-network` | ✅ | P1 |
 | B. 15-minute catchments | isochrones on the road/walk graph | `isochrone-access` | ○ | P1 |
-| B. Rank streets by movement | betweenness/closeness, space syntax style | `street-centrality` (NetworkX, momepy in bank) | ○ | P2 |
+| B. Rank streets by movement | betweenness/closeness, space syntax style | `network-science` (NetworkX; momepy remains optional) | ◐ | P2 |
 | B. Sun and shadow | solar position, shadow casting on massing | later, with massing | ○ | P3 |
 | B. Zoning constraints, census catchment | data connectors per country | `geodata-*` connectors | ○ | P2 |
 | C. Write and debug GHPython / C# | tree-aware scripting, probe and diagnose | `gh-datatree` + `gh-datatree-debugger` | ✅ | P1 |
 | C. Decode an inherited definition | probe every component, report structure | `gh_tree_probe` (whole document) | ◐ | P1 |
-| C. Multi-objective optimisation, Pareto front | NSGA-II on routing/siting objectives (time vs energy vs vans) | `pareto-plan` (pymoo) | ○ | P2 |
+| C. Multi-objective optimisation, Pareto front | NSGA-II on routing/siting objectives (time vs energy vs vans) | `pareto-plan` dependency-light core; pymoo adapter optional | ◐ | P2 |
 | C. Drive the live model over MCP | Rhino MCP in the bank, baking routes | `rhino-bake` | ○ | P1 |
 | D. Documentation and BIM | IFC takeoffs | ✕ out of logistics scope for now | | P3 |
 | E. Codes: rule to checkable script | constraints as code with tests | pattern used in `opt-model` | ◐ | P3 |
@@ -49,11 +49,11 @@ verification step before anything touches a drawing.** Ours: `SKILL.md` + script
 | Part / topic | Open source in the bank | Our skill | State | P |
 |---|---|---|---|---|
 | I. Cities as complex systems; Python, GeoPandas | geopandas, networkx, osmnx | foundations in `osm-network` | ◐ | P1 |
-| II. Space Syntax | networkx; momepy | `street-centrality` | ○ | P2 |
-| II. Urban morphology (momepy, OSMnx) | momepy, osmnx | `morphology` | ○ | P3 |
+| II. Space Syntax | networkx; momepy | `network-science` directed centrality/accessibility/vulnerability | ◐ | P2 |
+| II. Urban morphology (momepy, OSMnx) | momepy, osmnx | `network-science` morphology summary; building/block morphology still open | ◐ | P3 |
 | II. Rhino/Grasshopper urban modelling | rhino3dm, Heron, GH MCP | `rhino-bake`, `gis-to-rhino` | ○ | P1 |
 | III. Generative design (shape grammars, L-systems, CA) | compas | later | ○ | P3 |
-| III. Multi-objective evolutionary optimisation | pymoo (catalog), Galapagos/Wallacei (GH) | `pareto-plan` | ○ | P2 |
+| III. Multi-objective evolutionary optimisation | pymoo (catalog), Galapagos/Wallacei (GH) | `pareto-plan` constrained sorting, hypervolume, regret, NSGA-II | ◐ | P2 |
 | III. Agent-based modelling | mesa, mesa-geo, SUMO, MATSim (link) | `fleet-sim` | ○ | P3 |
 | III. Environmental simulation | ladybug, honeybee | later | ○ | P3 |
 | III. ML/DL, computer vision, big data | rl4co, routefinder (learned routing) | `learned-routing` experiments | ○ | P3 |
@@ -92,6 +92,7 @@ Molde and Kristiansund are the test case, not the limit.
 | Tool | In bank | Use | State |
 |---|---|---|---|
 | Heron (Grasshopper GIS: shapefile, DEM, OSM, REST; Earth Anchor Point) | ✅ `blueherongis/Heron` (MIT) | GIS into Rhino at true coordinates | ○ `gis-to-rhino` P1 |
+| Rayon Maps | web app; OSM-derived layered DXF + site report | CAD figure-ground/site base joined to attributed graph data | ◐ `rayon-maps` DXF audit built; live Molde report generated, exported-file audit pending |
 | QGIS / PyQGIS processing | ✅ processing framework (GPL, isolated) | batch GIS, layering, styling | ○ P2 |
 | qgis_mcp | link-only (no license) | QGIS from Claude | ✕ until licensed |
 | Rhino MCP / Grasshopper MCP servers | ✅ 4 open ones | live model control | ◐ used by debugger agent |
@@ -106,7 +107,7 @@ Molde and Kristiansund are the test case, not the limit.
 | GeoPandas | ✅ BSD-3 | via OSMnx |
 | pandas | ✅ BSD-3 (user guide) | via OSMnx/GeoPandas |
 | shapely | ✅ BSD-3 | via OSMnx/GeoPandas |
-| pymoo | ✅ Apache-2.0 | `pareto-plan` ○ |
+| pymoo | ✅ Apache-2.0 | optional adapter; `pareto-plan` core built without it |
 | Ladybug, Honeybee (core, energy, radiance) | ✅ AGPL, isolated | ○ P3 |
 | IfcOpenShell | ✅ GPL/LGPL, isolated (Python part) | ✕ out of scope for now |
 | pyRevit | ✅ GPL, isolated | ✕ out of scope for now |
