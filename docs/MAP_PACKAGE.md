@@ -204,3 +204,12 @@ schema cartography, ODbL OSM data). Manifest records carry schema version,
 bbox, maxzoom, fetched-at and checksum; `validate_manifest()` in the
 openmaptiles skill rejects any record claiming more than presentation
 authority.
+
+OpenMapTiles proof, 2026-12-09: Bergen/Flesland bbox
+[5.15, 60.25, 5.40, 60.45] clipped from the Norway OSM extract
+(1,513,899 nodes in bbox, 177,998 ways, 12 MB PBF), Planetiler
+OpenMapTiles profile built `bergen-flesland.pmtiles` in 57 s:
+7.5 MB, 340 tiles, schema 3.16.0, all 16 canonical layers present
+including aeroway, building, transportation and water.
+SHA256 232771ba92945bf2e596c4ceb4a94a5e05c7fa994f01f732afd87a6432f00f0e.
+Tile archive is a generated artefact and is not committed.
