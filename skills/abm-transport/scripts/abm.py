@@ -103,21 +103,22 @@ def run(levers=None, uncertainties=None, beta=None, n=3000, seed=0, msa_iters=6,
     # per-agent trace for maps: a separate random stream, so tracing never changes the results
     trng, trace, agent_cs = np.random.default_rng(seed + 7919), {}, {}
     for t, year in enumerate(YEARS):
+        r = ramp(year)  # one policy ramp for both behavioral and public-money effects
+        subsidy_rate_knok = r * L["ev_subsidy_knok"]
         # ---- 1. fleet turnover and EV adoption -------------------------------------------------------
         replace = owns & (rng.uniform(size=n) < 1.0 / U["vehicle_lifetime"])
         age = np.where(replace, 0, age + 1)
-        gap_knok = 120.0 * max(0.0, (U["ev_parity_year"] - year) / (U["ev_parity_year"] - 2024.0)) - L["ev_subsidy_knok"]
+        gap_knok = 120.0 * max(0.0, (U["ev_parity_year"] - year) / (U["ev_parity_year"] - 2024.0)) - subsidy_rate_knok
         zone_ev = np.array([ev[owns & (zone == z)].mean() if (owns & (zone == z)).any() else 0.0 for z in range(nz)])
         # yearly running-cost saving of an EV (energy and toll), thousand NOK; 220 commute days, 2 trips
         fuel_now = 1.6 * (1 + U["fuel_price_growth"]) ** t
-        saving_knok = (dist * (fuel_now - 0.5) + ramp(year) * L["toll_nok"] * (1 - L["ev_toll_share"])) * 2 * 220 / 1000.0
+        saving_knok = (dist * (fuel_now - 0.5) + r * L["toll_nok"] * (1 - L["ev_toll_share"])) * 2 * 220 / 1000.0
         u_ev = (0.5 - 0.03 * gap_knok + 0.08 * saving_knok + U["peer_effect"] * zone_ev[zone]
                 - 0.4 * (dist > 40))                                                   # range concern
         p_ev = 1.0 / (1.0 + np.exp(-u_ev))
         ev = np.where(replace, rng.uniform(size=n) < p_ev, ev)
-        subsidy_pc = float((replace & ev).sum()) * L["ev_subsidy_knok"] / n        # thousand NOK per commuter
+        subsidy_pc = float((replace & ev).sum()) * subsidy_rate_knok / n        # thousand NOK per commuter
         # ---- 2-3. mode choice with congestion (MSA); constants calibrated in the base year ----------
-        r = ramp(year)
         fuel_nok_km = 1.6 * (1 + U["fuel_price_growth"]) ** t
         toll = r * L["toll_nok"]
         car_cost = dist * np.where(ev, 0.5, fuel_nok_km) + toll * np.where(ev, L["ev_toll_share"], 1.0)

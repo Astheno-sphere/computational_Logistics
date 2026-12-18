@@ -25,6 +25,12 @@ python scripts/osm_network.py --place "Kristiansund, Norway" --dem dem.tif --out
 ```
 In Python: `G = build(osm=..., dem=...)`, `route(G, nearest(G, lon, lat), ..., weight)`.
 
+The route result includes both `nodes` and exact `edges` as `[u, v, key]` triples. On parallel roads,
+all reported metrics use the edge selected by the requested objective (including least-energy).
+Replay totals using `route_totals(G, result["nodes"], edges=result["edges"])`; passing only nodes
+retains fastest-edge semantics unless an explicit `weight` is provided. Existing results from graphs
+with parallel edges should be replayed from the corrected engine before making cost claims.
+
 ## Rules
 - Least-energy routing uses **Bellman-Ford**, not Dijkstra: downhill edges are negative with
   regeneration. A negative cycle is physically impossible while `regen < 1`; the code fails loudly if
