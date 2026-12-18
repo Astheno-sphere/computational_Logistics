@@ -65,6 +65,29 @@ python docs/proposal/make_towns.py     # route shares on both OSM networks (extr
 python docs/proposal/build.py && python docs/proposal/build_standalone.py
 ```
 
+### Interactive route objective explorer
+
+Generate a standalone offline HTML comparison of fastest, shortest and
+least-energy routes:
+
+```bash
+python skills/osm-network/scripts/route_explorer.py \
+  --osm data/synthetic/grid_molde.osm \
+  --route 7.1592,62.7375 7.1826,62.7483 --out routes.html
+```
+
+Open the generated file in a browser to toggle routes and inspect each directed
+edge key, geometry, modelled energy, distance, travel time and climb. The map and
+comparison table are built from one validated data model: all metrics are
+replayed on the exact physical edges chosen by each objective. The included
+offline grid is synthetic, not observed streets; no DEM means flat terrain.
+See [explorer architecture and limitations](docs/ROUTE_EXPLORER.md).
+
+**Reproducibility note:** the pre-policy agent baseline and parallel-edge route
+identity have been corrected. Previously published prototype tables and figures
+have not been regenerated here; do not treat them as outputs of the corrected
+engines without replaying their experiments.
+
 ## Tools and gaps
 
 | Have | Missing, and when it comes |

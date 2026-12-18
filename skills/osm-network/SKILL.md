@@ -42,3 +42,12 @@ with parallel edges should be replayed from the corrected engine before making c
 ## Tested (`tests/test_osm_network.py`)
 UTM projection, footway removal, one-way rule, flat-road energy vs hand calculation, uphill > |downhill|,
 least-energy route vs independent Bellman-Ford on a 120 m synthetic hill.
+
+
+## Interactive objective comparison
+
+Run `python skills/osm-network/scripts/route_explorer.py --osm data/synthetic/grid_molde.osm
+--route 7.1592,62.7375 7.1826,62.7483 --out routes.html` from the repository root.
+The offline HTML visualises the actual keyed edges and totals for all three
+objectives, including explicitly labelled straight node chords if no stored
+geometry exists. See [dataflow and limitations](../../docs/ROUTE_EXPLORER.md).
