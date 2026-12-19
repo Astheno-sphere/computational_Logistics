@@ -64,3 +64,35 @@ def test_public_money_follows_the_levers():
     assert sum(none["subsidy_knok_pc"]) == 0 and sum(none["toll_knok_pc"]) == 0
     pol = abm.run({"toll_nok": 30, "ev_subsidy_knok": 50}, n=500)["series"]
     assert sum(pol["subsidy_knok_pc"]) > 0 and pol["toll_knok_pc"][0] == 0 and pol["toll_knok_pc"][-1] > 0
+
+
+@pytest.mark.parametrize("levers", [
+    {"ev_subsidy_knok": 100},
+    {name: (0.0 if name == "ev_toll_share" else bounds[1])
+     for name, bounds in abm.LEVERS.items()},
+])
+def test_every_baseline_outcome_and_calibration_is_policy_invariant(levers):
+    # Same world, common random numbers: an intervention beginning in 2026
+    # must not buy EVs or change calibration/normalisation in 2025.
+    kwargs = dict(n=600, seed=13, trace_years=(2025,), agent_cs_years=(2025,))
+    base = abm.run(**kwargs)
+    scenario = abm.run(levers, **kwargs)
+    for metric, values in base["series"].items():
+        assert scenario["series"][metric][0] == values[0], metric
+    assert scenario["calibration_shift"] == base["calibration_shift"]
+    assert scenario["trace"]["years"][2025] == base["trace"]["years"][2025]
+    assert scenario["agent_cs"][2025] == base["agent_cs"][2025]
+    assert scenario["series"]["subsidy_knok_pc"][0] == 0
+    assert scenario["series"]["subsidy_knok_pc"][1] > 0
+
+
+def test_subsidy_phase_in_affects_behavior_and_fiscal_cost_identically(monkeypatch):
+    # The first policy year uses only a fraction of full subsidy. Compare
+    # against an equivalent scenario with an instant rollout of that fraction.
+    kwargs = dict(n=1200, seed=13)
+    phased = abm.run({"ev_subsidy_knok": 100}, **kwargs)
+    first_year_rate = 100 * abm.ramp(abm.POLICY_START)
+    monkeypatch.setattr(abm, "ramp", lambda year: float(year >= abm.POLICY_START))
+    instant = abm.run({"ev_subsidy_knok": first_year_rate}, **kwargs)
+    for metric in phased["series"]:
+        assert phased["series"][metric][:2] == instant["series"][metric][:2], metric

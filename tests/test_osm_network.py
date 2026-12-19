@@ -103,3 +103,53 @@ def test_gdal_export_converts_to_a_routable_graph(tmp_path):
     G = on.load(osm=str(tmp_path / "export.osm"))
     assert G.number_of_nodes() == 3               # the shared vertex became one junction
     assert any(d.get("maxspeed") == "30" for *_, d in G.edges(data=True))   # other_tags parsed
+
+
+
+def _parallel_graph(order=("fast", "short", "eco")):
+    import networkx as nx
+    G = nx.MultiDiGraph()
+    G.add_node(1, elevation=0.0)
+    G.add_node(2, elevation=5.0)
+    G.add_node(3, elevation=5.0)
+    options = {"fast": (80, 4, 6), "short": (10, 12, 3), "eco": (60, 15, -2)}
+    for k in order:
+        length, elapsed, energy = options[k]
+        G.add_edge(1, 2, key=k, length=length, travel_time=elapsed, energy_kwh=energy)
+    G.add_edge(2, 3, key=0, length=20, travel_time=3, energy_kwh=3)
+    return G
+
+
+@pytest.mark.parametrize("weight,key,totals", [
+    ("travel_time", "fast", (100, 7, 9)),
+    ("length", "short", (30, 15, 6)),
+    ("energy_kwh", "eco", (80, 18, 1)),
+])
+def test_parallel_route_costs_and_edge_identity_match_the_objective(weight, key, totals):
+    G = _parallel_graph()
+    result = on.route(G, 1, 3, weight)
+    assert result["nodes"] == [1, 2, 3]
+    assert result["edges"] == [[1, 2, key], [2, 3, 0]]
+    assert tuple(result[k] for k in ("length_m", "travel_time_s", "energy_kwh")) == totals
+    replay = on.route_totals(G, result["nodes"], edges=result["edges"])
+    assert replay == on.route_totals(G, result["nodes"], weight=weight)
+    assert result["climb_m"] == 5
+
+
+def test_parallel_tie_is_independent_of_edge_insertion_order():
+    for order in (("fast", "short", "eco"), ("eco", "short", "fast")):
+        G = _parallel_graph(order)
+        for key in G[1][2]:
+            G[1][2][key]["energy_kwh"] = 1.0
+        assert on.route(G, 1, 3, "energy_kwh")["edges"][0][-1] == "eco"
+
+
+def test_route_replay_rejects_invalid_edge_sequence_or_nonfinite_weight():
+    G = _parallel_graph()
+    with pytest.raises(ValueError, match="count"):
+        on.route_totals(G, [1, 2, 3], edges=[[1, 2, "fast"]])
+    with pytest.raises(ValueError, match="node path"):
+        on.route_totals(G, [1, 2], edges=[[2, 3, 0]])
+    G[1][2]["eco"]["energy_kwh"] = float("nan")
+    with pytest.raises(ValueError, match="non-finite"):
+        on.route(G, 1, 2, "energy_kwh")

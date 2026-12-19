@@ -112,9 +112,28 @@ def energy_route(G, orig, dest):
         raise ValueError("negative energy cycle: check vehicle.regen (<1) and DEM spikes")
 
 
+def _parallel_edge(data, attr):
+    """Resolve one concrete MultiDiGraph edge with a stable tie-break on its key.
+
+    NetworkX optimises a node sequence, not edge keys. Use this same function in
+    the weight callback and when reconstructing the traversed edges so that
+    every reported metric refers to the physical edge that won the objective.
+    """
+    def rank(item):
+        key, d = item
+        value = d[attr]
+        if not math.isfinite(value):
+            raise ValueError(f"non-finite {attr} edge weight for edge key {key!r}")
+        # OSMnx edge keys are integers; type + repr also works for mixed key
+        # types without relying on dictionary/graph insertion order.
+        return value, type(key).__name__, repr(key)
+
+    return min(data.items(), key=rank)
+
+
 def _min_weight(attr):
-    # MultiDiGraph: use the cheapest parallel edge
-    return lambda u, v, data: min(d[attr] for d in data.values())
+    # MultiDiGraph: minimise the chosen objective, on precisely one edge.
+    return lambda u, v, data: _parallel_edge(data, attr)[1][attr]
 
 
 def route(G, orig, dest, weight="travel_time"):
@@ -122,13 +141,32 @@ def route(G, orig, dest, weight="travel_time"):
         path = energy_route(G, orig, dest)
     else:
         path = nx.shortest_path(G, orig, dest, weight=_min_weight(weight))
-    return {"weight": weight, "nodes": path, **route_totals(G, path)}
+    edges = [[u, v, _parallel_edge(G[u][v], weight)[0]]
+             for u, v in zip(path[:-1], path[1:])]
+    return {"weight": weight, "nodes": path, "edges": edges,
+            **route_totals(G, path, edges=edges)}
 
 
-def route_totals(G, path):
+def route_totals(G, path, *, weight="travel_time", edges=None):
+    """Aggregate a fixed route from concrete [u, v, key] edges.
+
+    Legacy node-only callers retain fastest-edge semantics by default. Supply
+    weight when resolving a node-only path for a different objective, or pass
+    the exact 'edges' returned by route() (preferred for audit/replay).
+    """
+    pairs = list(zip(path[:-1], path[1:]))
+    if edges is None:
+        edges = [(u, v, _parallel_edge(G[u][v], weight)[0]) for u, v in pairs]
+    if len(edges) != len(pairs):
+        raise ValueError("route edge count does not match the node path")
     tot = {"length_m": 0.0, "travel_time_s": 0.0, "energy_kwh": 0.0, "climb_m": 0.0}
-    for u, v in zip(path[:-1], path[1:]):
-        d = min(G[u][v].values(), key=lambda e: e["travel_time"])
+    for (expected_u, expected_v), (u, v, k) in zip(pairs, edges):
+        if (u, v) != (expected_u, expected_v):
+            raise ValueError("route edges do not follow the node path")
+        d = G[u][v][k]
+        for attr in ("length", "travel_time", "energy_kwh"):
+            if not math.isfinite(d[attr]):
+                raise ValueError(f"non-finite {attr} for route edge {(u, v, k)!r}")
         tot["length_m"] += d["length"]
         tot["travel_time_s"] += d["travel_time"]
         tot["energy_kwh"] += d["energy_kwh"]

@@ -28,6 +28,10 @@ r = run(levers={"toll_nok": 40, "ev_toll_share": 0.0}, uncertainties={"ev_parity
 ## Rules
 - Every number in the model is illustrative and uncalibrated beyond base-year shares. Say so with results.
 - Same seed, same answer: compare policies with common random numbers (the default).
+- The EV subsidy ramps in with every other policy in 2026–2030. It must affect neither the 2025
+  EV fleet/calibration nor the 2025 subsidy ledger. Its purchase-price effect and public expenditure
+  use the same effective yearly rate. Historical outputs generated before this fix need rerunning
+  before comparing scenario or policy claims; existing published artifacts are not recalculated here.
 - This is a compact research ABM for exploration (thousands of runs). For network-level detail the
   bank holds MATSim (link), ActivitySim, SUMO and Mesa.
 

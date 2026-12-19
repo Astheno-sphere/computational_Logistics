@@ -25,6 +25,12 @@ python scripts/osm_network.py --place "Kristiansund, Norway" --dem dem.tif --out
 ```
 In Python: `G = build(osm=..., dem=...)`, `route(G, nearest(G, lon, lat), ..., weight)`.
 
+The route result includes both `nodes` and exact `edges` as `[u, v, key]` triples. On parallel roads,
+all reported metrics use the edge selected by the requested objective (including least-energy).
+Replay totals using `route_totals(G, result["nodes"], edges=result["edges"])`; passing only nodes
+retains fastest-edge semantics unless an explicit `weight` is provided. Existing results from graphs
+with parallel edges should be replayed from the corrected engine before making cost claims.
+
 ## Rules
 - Least-energy routing uses **Bellman-Ford**, not Dijkstra: downhill edges are negative with
   regeneration. A negative cycle is physically impossible while `regen < 1`; the code fails loudly if
@@ -36,3 +42,12 @@ In Python: `G = build(osm=..., dem=...)`, `route(G, nearest(G, lon, lat), ..., w
 ## Tested (`tests/test_osm_network.py`)
 UTM projection, footway removal, one-way rule, flat-road energy vs hand calculation, uphill > |downhill|,
 least-energy route vs independent Bellman-Ford on a 120 m synthetic hill.
+
+
+## Interactive objective comparison
+
+Run `python skills/osm-network/scripts/route_explorer.py --osm data/synthetic/grid_molde.osm
+--route 7.1592,62.7375 7.1826,62.7483 --out routes.html` from the repository root.
+The offline HTML visualises the actual keyed edges and totals for all three
+objectives, including explicitly labelled straight node chords if no stored
+geometry exists. See [dataflow and limitations](../../docs/ROUTE_EXPLORER.md).
